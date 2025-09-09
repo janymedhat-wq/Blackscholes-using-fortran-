@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="fin.png">
+   <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script type="text/javascript" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@2/MathJax.js?config=TeX-MML-AM_CHTML">
+  </script>
+  
+  <title>A primer for Black-Scholes Equations: option Trading with Fortran90 - Book</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; }
+    header { background:rgb(28, 103, 189); color: white; padding: 10px; text-align: center; }
+    #sidebar { width: 250px; background: #f4f4f4; padding: 10px; height: 100vh; overflow-y: auto; }
+    #content { flex: 1; padding: 20px; }
+    a { text-decoration: none; color: #003366; display: block; margin: 5px 0; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 150px; margin: 10px auto; display: block; }
+    .chapter { margin-bottom: 40px; }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <img src="fin.png" alt="Book Cover">
+   <p><i></i></p>
+<p>A primer for Black-Scholes Equations: option Trading with Fortran90</p>
+    <p><strong>Author: Medhat ullah</strong></p>
+    <nav>
+       <nav>
+    <nav>
+  <a id="ch1" href="#ch1">1. Introduction to Option Pricing</a>
+  <a id="ch1-1" href="#ch1-1">• What is an Option?</a>
+  <a id="ch1-2" href="#ch1-2">• Financial Derivatives Overview</a>
+  <a id="ch1-3" href="#ch1-3">• Role of Fortran90 in Quantitative Finance</a>
+
+  <a id="ch2" href="#ch2">2. The Black-Scholes Model</a>
+  <a id="ch2-1" href="#ch2-1">• Assumptions of the Model</a>
+  <a id="ch2-2" href="#ch2-2">• Derivation of Black-Scholes PDE</a>
+  <a id="ch2-3" href="#ch2-3">• Analytical Solution for European Options</a>
+
+  <a id="ch3" href="#ch3">3. Mathematical Preliminaries</a>
+  <a id="ch3-1" href="#ch3-1">• Brownian Motion & Stochastic Calculus</a>
+  <a id="ch3-2" href="#ch3-2">• Ito’s Lemma</a>
+  <a id="ch3-3" href="#ch3-3">• Risk-Neutral Valuation</a>
+
+  <a id="ch4" href="#ch4">4. Fortran90 Basics for Finance</a>
+  <a id="ch4-1" href="#ch4-1">• Arrays and Precision Handling</a>
+  <a id="ch4-2" href="#ch4-2">• Random Number Generation</a>
+  <a id="ch4-3" href="#ch4-3">• Numerical Integration in Fortran90</a>
+
+  <a id="ch5" href="#ch5">5. Numerical Methods for Option Pricing</a>
+  <a id="ch5-1" href="#ch5-1">• Finite Difference Method</a>
+  <a id="ch5-2" href="#ch5-2">• Monte Carlo Simulation</a>
+  <a id="ch5-3" href="#ch5-3">• Binomial and Trinomial Trees</a>
+
+  <a id="ch6" href="#ch6">6. Implementing Black-Scholes in Fortran90</a>
+  <a id="ch6-1" href="#ch6-1">• European Call and Put</a>
+  <a id="ch6-2" href="#ch6-2">• Greeks Computation</a>
+  <a id="ch6-3" href="#ch6-3">• Numerical Validation</a>
+
+  <a id="ch7" href="#ch7">7. Advanced Option Products</a>
+  <a id="ch7-1" href="#ch7-1">• American Options</a>
+  <a id="ch7-2" href="#ch7-2">• Barrier and Asian Options</a>
+  <a id="ch7-3" href="#ch7-3">• Exotic Derivatives</a>
+
+  <a id="ch8" href="#ch8">8. Risk Management and Hedging</a>
+  <a id="ch8-1" href="#ch8-1">• Delta and Gamma Hedging</a>
+  <a id="ch8-2" href="#ch8-2">• Portfolio Risk in Fortran90</a>
+  <a id="ch8-3" href="#ch8-3">• Real-World Applications</a>
+
+  <a id="ch9" href="#ch9">9. Case Studies</a>
+  <a id="ch9-1" href="#ch9-1">• Black Monday 1987 Simulation</a>
+  <a id="ch9-2" href="#ch9-2">• Hedging a Portfolio with Options</a>
+  <a id="ch9-3" href="#ch9-3">• Fortran90 Code Optimization</a>
+
+  <a id="ch10" href="#ch10">10. Appendices</a>
+  <a id="ch10-1" href="#ch10-1">• Fortran90 Quick Reference</a>
+  <a id="ch10-2" href="#ch10-2">• Mathematical Formulas</a>
+  <a id="ch10-3" href="#ch10-3">• Additional Resources</a>
+  <a id="references" href="#references">Glossary</a>
+</nav>
+</nav>
+</nav>
+</div>
+
+
+<div id="content">
+    <header>
+      <h1>A primer on Black-Scholes:Option Trading with Fortran90</h1>
+      <p>Author: Medhat Ullah</p>
+    </header>
+
+
+
+    <h1>Preface</h1>
+    <p>
+<strong>Preface</strong><br><br>
+
+Financial markets have grown from simple exchanges of commodities to highly complex systems dominated by derivatives, risk management, and algorithmic trading. Among these instruments, options stand out as powerful tools for hedging and speculation. Since the introduction of the Black–Scholes model in 1973, quantitative finance has been transformed into a field where mathematics, probability theory, and computer science converge. 
+</p>
+
+<p>
+This book, <em>A Primer for the Black–Scholes Equations: Option Trading with Fortran90</em>, is designed to serve as both a mathematical introduction and a practical programming guide. While countless texts cover the theory of option pricing, relatively few emphasize direct implementation in programming languages like Fortran90, which continues to power many financial engines and legacy risk-management systems. 
+</p>
+
+<p>
+The aim of this work is threefold:<br>
+1. To provide a rigorous understanding of the Black–Scholes framework and its assumptions.<br>
+2. To introduce the mathematical preliminaries such as stochastic calculus, Ito’s lemma, and risk-neutral valuation in a practical, example-driven manner.<br>
+3. To demonstrate how these theories can be translated into functioning Fortran90 code for real-world applications, from vanilla European options to complex exotic derivatives. 
+</p>
+
+<p>
+Readers are expected to have some familiarity with basic calculus, probability theory, and programming. However, each chapter is structured to bridge the gap between abstract mathematical formulations and concrete implementations. We begin with the fundamentals of options and financial derivatives, proceed to the derivation and solution of the Black–Scholes PDE, and then explore numerical techniques such as Monte Carlo simulation, finite difference methods, and lattice-based approaches. 
+</p>
+
+<p>
+The later chapters address advanced topics, including American and exotic options, portfolio hedging, and risk management strategies, before concluding with case studies and optimization techniques. Fortran90 code snippets are included throughout, offering hands-on examples that can be extended or adapted to readers’ own research and professional projects. 
+</p>
+
+<p>
+It is my hope that this book not only strengthens the reader’s understanding of option pricing theory but also inspires confidence in implementing numerical methods with precision and efficiency. Whether you are a student of quantitative finance, a researcher in applied mathematics, or a practitioner seeking practical tools, this text is intended as both a guide and a reference. 
+</p>
+
+<p>
+— Medhatullah
+</p>
+
+    <p>
+<strong>Chapter 1 — Introduction to Option Pricing</strong><br><br>
+
+An <em>option</em> is a contract that gives the holder the right (but not the obligation) to buy or sell an underlying asset at a specified strike price \(K\) at or before a specified time \(T\). The two canonical payoffs at expiration for a European option are:<br>
+
+\[
+C_T = \max(S_T - K,\,0), \qquad P_T = \max(K - S_T,\,0)
+\]
+
+where \(S_t\) denotes the underlying asset price at time \(t\).<br><br>
+
+A common modelling assumption for the underlying asset is geometric Brownian motion (GBM) under the real-world measure \(\mathbb{P}\):  
+
+\[
+dS_t = \mu S_t\,dt + \sigma S_t\,dW_t,
+\]
+
+with drift \(\mu\), volatility \(\sigma>0\), and a Wiener process \(W_t\). Under the risk-neutral measure \(\mathbb{Q}\) (used for pricing), the drift becomes the risk-free rate \(r\):  
+
+\[
+dS_t = r S_t\,dt + \sigma S_t\,dW_t^{\mathbb{Q}}.
+\]
+
+Risk-neutral valuation expresses the current price of a derivative as the discounted expectation of its payoff under \(\mathbb{Q}\):  
+
+\[
+V(S,t) = e^{-r (T-t)}\,\mathbb{E}^{\mathbb{Q}}\!\big[\,\text{Payoff}(S_T)\mid S_t=S\,\big].
+\]<br><br>
+
+Applying Itô's lemma to a twice-differentiable price function \(V(S,t)\) and constructing a hedged portfolio eliminates randomness and yields the Black–Scholes partial differential equation (PDE):  
+
+\[
+\frac{\partial V}{\partial t} + \tfrac{1}{2}\sigma^2 S^2\frac{\partial^2 V}{\partial S^2} + r S \frac{\partial V}{\partial S} - r V = 0,
+\]
+
+with terminal condition  
+
+\[
+V(S,T)=\max(S-K,0).
+\]<br><br>
+
+The celebrated closed-form solution for a European call under Black–Scholes assumptions is  
+
+\[
+C(S,t) = S\,\Phi(d_1) - K e^{-r (T-t)} \Phi(d_2),
+\]
+
+where  
+
+\[
+d_1 = \frac{\ln\!\big(\tfrac{S}{K}\big) + \big(r + \tfrac{1}{2}\sigma^2\big)(T-t)}{\sigma\sqrt{T-t}}, 
+\qquad
+d_2 = d_1 - \sigma\sqrt{T-t},
+\]
+
+and \(\Phi(\cdot)\) is the standard normal cumulative distribution function.  
+
+The European put price follows from put–call parity:  
+
+\[
+P(S,t) = C(S,t) - S + K e^{-r (T-t)}.
+\]<br><br>
+
+Key derived sensitivities ("Greeks") include:<br><br>
+
+Delta:  
+\[
+\Delta_C = \frac{\partial C}{\partial S} = \Phi(d_1),
+\]
+
+Gamma:  
+\[
+\Gamma = \frac{\partial^2 C}{\partial S^2} = \frac{\varphi(d_1)}{S\sigma\sqrt{T-t}},
+\]
+
+Vega:  
+\[
+\text{Vega} = \frac{\partial C}{\partial \sigma} = S \varphi(d_1)\sqrt{T-t},
+\]
+
+Theta:  
+\[
+\Theta_C = \frac{\partial C}{\partial t} = -\frac{S\varphi(d_1)\sigma}{2\sqrt{T-t}} - r K e^{-r (T-t)}\Phi(d_2),
+\]
+
+where \(\varphi(\cdot)\) is the standard normal density.<br><br>
+
+When analytic solutions are unavailable (e.g., American options, path-dependent exotics), numerical methods are used. A common finite-difference discretization of the Black–Scholes PDE yields a linear system:  
+
+\[
+A^n \mathbf{V}^{\,n+1} = B^n \mathbf{V}^{\,n} + \mathbf{b}^n,
+\]
+
+where the tridiagonal matrix \(A^n\) encodes second-derivative and first-derivative finite-difference coefficients.  
+
+Monte Carlo methods price derivatives by simulating GBM paths under \(\mathbb{Q}\):  
+
+\[
+S_{t+\Delta t} = S_t\exp\!\Big((r-\tfrac{1}{2}\sigma^2)\Delta t + \sigma\sqrt{\Delta t}\,Z\Big), \quad Z\sim\mathcal{N}(0,1),
+\]
+
+and estimating  
+
+\[
+V(S,t)\approx e^{-r (T-t)}\frac{1}{M}\sum_{m=1}^M \text{Payoff}\big(S_T^{(m)}\big).
+\]<br><br>
+
+This chapter has established the basic definitions, the GBM model, risk-neutral valuation, the Black–Scholes PDE and closed-form solution, the main Greeks, and the numerical approaches that motivate code-focused chapters to follow.
+<p>
+<strong>1.1 What is an Option?</strong><br><br>
+
+An <em>option</em> is a financial contract that gives its holder the right, but not the obligation, to buy or sell an underlying asset at a predetermined <em>strike price</em> \(K\), on or before a given expiration date \(T\). There are two primary types:<br>
+
+- A <strong>call option</strong> gives the right to buy the underlying asset.<br>
+- A <strong>put option</strong> gives the right to sell the underlying asset.<br><br>
+
+The terminal payoffs are:<br>
+
+\[
+C_T = \max(S_T - K,\,0), \qquad P_T = \max(K - S_T,\,0),
+\]
+
+where \(S_T\) is the underlying asset price at maturity \(T\).<br><br>
+
+Options are asymmetric because the buyer pays a premium upfront but can walk away if the option is out-of-the-money. The seller (writer) must fulfill the obligation, hence bears significant risk.<br><br>
+</p>
+
+<p>
+<strong>1.2 Financial Derivatives Overview</strong><br><br>
+
+An option is part of the broader class of <em>derivatives</em>, which are financial instruments whose value depends on the value of some underlying asset (stocks, bonds, commodities, indices, or interest rates). Key categories include:<br>
+
+- **Forwards:** agreement to buy/sell an asset at a fixed future price.<br>
+- **Futures:** standardized, exchange-traded forwards with daily settlement.<br>
+- **Options:** rights without obligations, as defined above.<br>
+- **Swaps:** exchange of cash flows, e.g., fixed vs. floating interest rates.<br><br>
+
+The mathematical foundation of derivatives pricing comes from stochastic calculus. Under the Black–Scholes–Merton framework, the underlying asset price \(S_t\) is modeled as a <em>geometric Brownian motion</em>:  
+
+\[
+dS_t = \mu S_t \, dt + \sigma S_t \, dW_t,
+\]
+
+where \(\mu\) is the drift, \(\sigma\) is the volatility, and \(W_t\) is a standard Brownian motion.<br><br>
+
+For pricing under the **risk-neutral measure** \(\mathbb{Q}\), the drift becomes the risk-free rate \(r\):  
+
+\[
+dS_t = r S_t \, dt + \sigma S_t \, dW_t^{\mathbb{Q}}.
+\]
+
+This leads to the Black–Scholes PDE for option value \(V(S,t)\):  
+
+\[
+\frac{\partial V}{\partial t} + \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} + r S \frac{\partial V}{\partial S} - rV = 0.
+\]<br><br>
+</p>
+
+
+<strong>1.3 Role of Fortran90 in Quantitative Finance</strong><br><br>
+
+While modern finance often uses Python, C++, or Julia, <strong>Fortran90</strong> remains highly relevant in numerical computing due to its:<br>
+
+- Efficient handling of large arrays and matrices.<br>
+- Intrinsic support for high-precision floating-point arithmetic.<br>
+- Fast execution speed, critical for Monte Carlo simulations and PDE solvers.<br>
+- Native support for parallelism (via MPI/OpenMP libraries).<br><br>
+
+For instance, a **finite-difference discretization** of the Black–Scholes PDE on a grid \(S_i, t^n\) leads to a tridiagonal linear system at each timestep:  
+
+\[
+a_i V_{i-1}^{n+1} + b_i V_i^{n+1} + c_i V_{i+1}^{n+1} = V_i^n,
+\]
+
+which can be solved efficiently using the **Thomas algorithm** (a simplified Gaussian elimination). Fortran90 arrays and loops map directly to this structure, allowing concise and optimized implementations.<br><br>
+
+In Monte Carlo simulation, the asset price at step \(n+1\) is simulated as:  
+
+\[
+S_{n+1} = S_n \exp\!\Big[ \Big(r - \tfrac{1}{2}\sigma^2\Big)\Delta t + \sigma \sqrt{\Delta t}\, Z \Big], \quad Z \sim \mathcal{N}(0,1).
+\]
+
+Fortran90’s intrinsic random number generators and vectorized operations make this simulation highly efficient for millions of paths.<br><br>
+
+Thus, Fortran90 serves as a <em>numerical backbone</em> for implementing Black–Scholes solvers, Monte Carlo pricing engines, and Greeks computation in quantitative finance.<br><br>
+</p>
+
+
+<p>
+<strong>2.1 Assumptions of the Model</strong><br><br>
+
+The Black–Scholes–Merton model rests on the following assumptions:<br><br>
+
+1. The underlying asset price \(S_t\) follows a <em>geometric Brownian motion</em> (GBM):  
+\[
+dS_t = \mu S_t\,dt + \sigma S_t\,dW_t, \qquad W_t \sim \text{Brownian motion}.
+\]
+
+2. The risk-free rate \(r\) is constant and known.<br>
+3. Volatility \(\sigma\) is constant.<br>
+4. No dividends are paid during the option’s life.<br>
+5. Markets are frictionless (no transaction costs, continuous trading).<br>
+6. The option is European (exercise only at maturity).<br><br>
+
+Under the <em>risk-neutral measure</em> \(\mathbb{Q}\), the drift term becomes the risk-free rate:  
+\[
+dS_t = r S_t\,dt + \sigma S_t\,dW_t^{\mathbb{Q}}.
+\]
+
+Thus, the expected discounted payoff defines the option price:  
+\[
+V(S,t) = e^{-r(T-t)} \mathbb{E}^{\mathbb{Q}} \big[ \text{Payoff}(S_T)\,|\,S_t=S \big].
+\]
+</p>
+
+<p>
+<strong>2.2 Derivation of Black–Scholes PDE</strong><br><br>
+
+Consider an option price \(V(S,t)\) depending on the asset price \(S\) and time \(t\). Applying <em>Itô’s Lemma</em> gives:  
+
+\[
+dV = \frac{\partial V}{\partial t}\,dt + \frac{\partial V}{\partial S}\,dS_t + \frac{1}{2}\frac{\partial^2 V}{\partial S^2}(dS_t)^2.
+\]
+
+Substitute the GBM dynamics:  
+\[
+dS_t = r S_t dt + \sigma S_t dW_t^{\mathbb{Q}}, \qquad (dS_t)^2 = \sigma^2 S_t^2 dt.
+\]
+
+Hence,  
+\[
+dV = \left(\frac{\partial V}{\partial t} + r S_t \frac{\partial V}{\partial S} + \tfrac{1}{2}\sigma^2 S_t^2 \frac{\partial^2 V}{\partial S^2}\right) dt + \sigma S_t \frac{\partial V}{\partial S}\, dW_t^{\mathbb{Q}}.
+\]
+
+Now construct a riskless portfolio: long one option, short \(\Delta\) units of the stock:  
+\[
+\Pi = V - \Delta S.
+\]
+
+Its dynamics are:  
+\[
+d\Pi = dV - \Delta dS.
+\]
+
+Choose \(\Delta = \frac{\partial V}{\partial S}\) to eliminate the stochastic term. Then  
+\[
+d\Pi = \left(\frac{\partial V}{\partial t} + \tfrac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2}\right) dt.
+\]
+
+Since \(\Pi\) is riskless, it must earn the risk-free rate:  
+\[
+d\Pi = r\Pi dt = r\left(V - S\frac{\partial V}{\partial S}\right) dt.
+\]
+
+Equating the two expressions gives the **Black–Scholes PDE**:  
+
+\[
+\frac{\partial V}{\partial t} + \tfrac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} + r S \frac{\partial V}{\partial S} - rV = 0.
+\]
+
+This PDE is solved subject to the terminal condition (for a European call):  
+\[
+V(S,T) = \max(S-K,0).
+\]
+</p>
+
+<p>
+<strong>2.3 Analytical Solution for European Options</strong><br><br>
+
+The PDE admits a closed-form solution for European call and put options. By transforming variables, one reduces the PDE to the <em>heat equation</em>, then solves it using Fourier methods.<br><br>
+
+For a European call option:  
+\[
+C(S,t) = S \Phi(d_1) - K e^{-r(T-t)} \Phi(d_2),
+\]
+
+and for a European put option:  
+\[
+P(S,t) = K e^{-r(T-t)} \Phi(-d_2) - S \Phi(-d_1),
+\]
+
+where  
+\[
+d_1 = \frac{\ln\!\left(\frac{S}{K}\right) + \left(r + \tfrac{1}{2}\sigma^2\right)(T-t)}{\sigma \sqrt{T-t}}, 
+\qquad d_2 = d_1 - \sigma \sqrt{T-t}.
+\]
+
+Here, \(\Phi(x)\) is the cumulative distribution function of the standard normal distribution:  
+
+\[
+\Phi(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^x e^{-u^2/2}\,du.
+\]<br><br>
+
+The **put–call parity** relation links European calls and puts:  
+
+\[
+C(S,t) - P(S,t) = S - K e^{-r(T-t)}.
+\]<br><br>
+
+Thus, the Black–Scholes model provides not only explicit pricing formulas but also a consistent framework for hedging and risk management via the Greeks.
+</p>
+<p>
+<strong>3.1 Brownian Motion & Stochastic Calculus</strong><br><br>
+
+A standard Brownian motion (or Wiener process) \(\{W_t\}_{t \geq 0}\) is a continuous-time stochastic process with properties:<br>
+1. \(W_0 = 0\).<br>
+2. Independent increments: \(W_t - W_s \sim \mathcal{N}(0, t-s)\) for \(0 \leq s < t\).<br>
+3. Almost surely continuous paths.<br><br>
+
+Key distributional fact:  
+\[
+W_t \sim \mathcal{N}(0, t), \qquad \mathbb{E}[W_t]=0, \quad \mathrm{Var}[W_t]=t.
+\]
+
+The differential notation satisfies:<br>
+\[
+dW_t \sim \mathcal{N}(0, dt), \qquad (dW_t)^2 = dt, \qquad (dt)^2 = 0, \qquad dt\, dW_t = 0.
+\]
+
+These relations form the basis of **stochastic calculus**.<br><br>
+
+The most important stochastic process in finance is the **Geometric Brownian Motion (GBM)**, used to model stock prices:  
+\[
+dS_t = \mu S_t \, dt + \sigma S_t \, dW_t,
+\]
+where \(\mu\) is the drift and \(\sigma\) is the volatility. Its solution is:  
+\[
+S_t = S_0 \exp\!\left(\left(\mu - \tfrac{1}{2}\sigma^2\right)t + \sigma W_t \right).
+\]
+</p>
+
+<p>
+<strong>3.2 Itô’s Lemma</strong><br><br>
+
+Itô’s Lemma is the stochastic version of the chain rule. If \(X_t\) follows an SDE  
+\[
+dX_t = a(X_t,t)\,dt + b(X_t,t)\,dW_t,
+\]
+and \(f(X_t,t)\) is a twice-differentiable function, then  
+\[
+df = \frac{\partial f}{\partial t}\,dt + \frac{\partial f}{\partial x}\,dX_t + \tfrac{1}{2} \frac{\partial^2 f}{\partial x^2} (dX_t)^2.
+\]
+
+Since \((dW_t)^2 = dt\), we substitute:  
+\[
+df = \left(\frac{\partial f}{\partial t} + a \frac{\partial f}{\partial x} + \tfrac{1}{2} b^2 \frac{\partial^2 f}{\partial x^2}\right)dt + b \frac{\partial f}{\partial x}\, dW_t.
+\]
+
+Example: For GBM \(dS_t = \mu S_t\,dt + \sigma S_t\,dW_t\), let \(f(S,t) = \ln S\). Then:  
+\[
+df = \left(\frac{\mu S}{S} - \tfrac{1}{2}\frac{\sigma^2 S^2}{S^2}\right) dt + \frac{\sigma S}{S} dW_t
+= \left(\mu - \tfrac{1}{2}\sigma^2\right)dt + \sigma dW_t.
+\]
+
+Thus,  
+\[
+\ln S_t = \ln S_0 + \left(\mu - \tfrac{1}{2}\sigma^2\right)t + \sigma W_t.
+\]
+</p>
+
+<p>
+<strong>3.3 Risk-Neutral Valuation</strong><br><br>
+
+In real-world probability \(\mathbb{P}\), asset dynamics are:  
+\[
+dS_t = \mu S_t\,dt + \sigma S_t\,dW_t^{\mathbb{P}}.
+\]
+
+By **Girsanov’s Theorem**, we can define an equivalent risk-neutral measure \(\mathbb{Q}\) under which the drift becomes the risk-free rate \(r\):  
+\[
+dS_t = r S_t\,dt + \sigma S_t\,dW_t^{\mathbb{Q}}.
+\]
+
+This change of measure introduces the **market price of risk**:  
+\[
+\lambda = \frac{\mu - r}{\sigma}.
+\]
+
+In discounted terms, the process  
+\[
+\tilde{S}_t = e^{-rt} S_t
+\]
+is a martingale under \(\mathbb{Q}\):  
+\[
+\mathbb{E}^{\mathbb{Q}}[\tilde{S}_T \mid \mathcal{F}_t] = \tilde{S}_t.
+\]
+
+Thus, the **arbitrage-free price** of a derivative with payoff \(H(S_T)\) is:  
+\[
+V(S,t) = e^{-r(T-t)} \, \mathbb{E}^{\mathbb{Q}}[H(S_T) \mid S_t=S].
+\]
+
+For example, the European call option payoff is \(H(S_T) = \max(S_T - K, 0)\), which leads directly to the Black–Scholes solution derived earlier.
+</p>
+
+
+<p>
+<strong>4.1 Arrays and Precision Handling</strong><br><br>
+
+In financial simulations, we often need to store millions of paths for asset prices or option payoffs. Fortran90 provides powerful <code>array</code> operations and explicit <code>kind</code> precision handling.<br><br>
+
+Using <code>selected_real_kind(p=15)</code> ensures double precision (about 15 decimal digits). Arrays can then store asset prices or option values:<br><br>
+</p>
+
+<pre><code>program arrays_precision
+  implicit none
+  integer, parameter :: dp = selected_real_kind(p=15)
+  real(kind=dp), dimension(1000) :: prices
+  integer :: i
+
+  ! Initialize asset prices at S0 = 100
+  prices = 100.0_dp
+
+  ! Apply simple drift for demonstration
+  do i = 2, 1000
+     prices(i) = prices(i-1) * 1.001_dp
+  end do
+
+  print *, "Final simulated price:", prices(1000)
+end program arrays_precision
+</code></pre>
+
+<p>
+Here, <code>prices</code> stores a full path of the asset, which can later be used to compute payoffs such as:
+\[
+\text{Payoff} = \max(S_T - K, 0).
+\]
+</p>
+
+<p>
+<strong>4.2 Random Number Generation</strong><br><br>
+
+Monte Carlo pricing requires normally distributed random numbers. Fortran90 provides <code>random_number()</code> for uniform \([0,1)\). To generate standard normals, we can use the Box–Muller transform:<br><br>
+</p>
+
+<pre><code>program random_normals
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+  real(kind=dp) :: u1, u2, z1, z2
+
+  call random_number(u1)
+  call random_number(u2)
+
+  z1 = sqrt(-2.0_dp * log(u1)) * cos(2.0_dp * 3.14159_dp * u2)
+  z2 = sqrt(-2.0_dp * log(u1)) * sin(2.0_dp * 3.14159_dp * u2)
+
+  print *, "Normal samples:", z1, z2
+end program random_normals
+</code></pre>
+
+<p>
+These normals \(Z \sim \mathcal{N}(0,1)\) are essential for simulating asset prices:
+\[
+S_{t+\Delta t} = S_t \exp \Big[ (r - \tfrac{1}{2}\sigma^2)\Delta t + \sigma \sqrt{\Delta t}\,Z \Big].
+\]
+</p>
+
+<p>
+<strong>4.3 Numerical Integration in Fortran90</strong><br><br>
+
+Many derivative prices require numerical integration (e.g., expectation of discounted payoff). A simple approach is the **trapezoidal rule**:<br><br>
+</p>
+
+<pre><code>program trapezoidal_integration
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+  integer :: n, i
+  real(kind=dp) :: a, b, h, integral, x
+
+  interface
+     function f(x) result(y)
+       implicit none
+       integer, parameter :: dp = selected_real_kind(15)
+       real(kind=dp), intent(in) :: x
+       real(kind=dp) :: y
+     end function f
+  end interface
+
+  a = 0.0_dp
+  b = 1.0_dp
+  n = 1000
+  h = (b - a) / real(n, dp)
+
+  integral = 0.5_dp * (f(a) + f(b))
+  do i = 1, n-1
+     x = a + i*h
+     integral = integral + f(x)
+  end do
+  integral = integral * h
+
+  print *, "Integral approximation:", integral
+contains
+  function f(x) result(y)
+    implicit none
+    integer, parameter :: dp = selected_real_kind(15)
+    real(kind=dp), intent(in) :: x
+    real(kind=dp) :: y
+    ! Example: risk-neutral density * payoff could be integrated here
+    y = exp(-x*x)  ! Gaussian-like function
+  end function f
+end program trapezoidal_integration
+</code></pre>
+
+<p>
+In finance, such integration schemes are used for expectations:
+\[
+V(S,t) = e^{-r(T-t)} \int_0^\infty H(S_T) \, f(S_T)\, dS_T,
+\]
+where \(f(S_T)\) is the risk-neutral density of the asset price.
+</p>
+
+<p>
+<strong>5. Numerical Methods for Option Pricing</strong><br><br>
+
+<strong>5.1 Finite Difference Method (FDM)</strong><br>
+The Black–Scholes PDE is:<br>
+\[
+\frac{\partial V}{\partial t} + \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} + rS \frac{\partial V}{\partial S} - rV = 0
+\]<br>
+We discretize in space and time using the Crank–Nicolson scheme. The scheme leads to a tridiagonal system:<br>
+\[
+A V^{n+1} = B V^n
+\]<br>
+where \(A\) and \(B\) are matrices derived from discretization coefficients. The payoff is the terminal condition:<br>
+\[
+V(S,T) = \max(S - K, 0)
+\]<br>
+
+<pre >
+program fdm_blackscholes
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+  integer :: i, nS=200, nT=1000, j
+  real(dp) :: Smax=400.0_dp, K=100.0_dp, r=0.05_dp, sigma=0.2_dp, T=1.0_dp
+  real(dp) :: dS, dt, t
+  real(dp), allocatable :: S(:), V(:), Vold(:)
+
+  allocate(S(0:nS), V(0:nS), Vold(0:nS))
+  dS = Smax/nS
+  dt = T/nT
+  do i=0,nS
+     S(i) = i*dS
+     V(i) = max(S(i)-K,0.0_dp)
+  end do
+
+  do j=1,nT
+     Vold = V
+     do i=1,nS-1
+        V(i) = Vold(i) + dt*(0.5_dp*sigma**2*S(i)**2*(Vold(i+1)-2.0_dp*Vold(i)+Vold(i-1))/dS**2 + r*S(i)*(Vold(i+1)-Vold(i-1))/(2*dS) - r*Vold(i))
+     end do
+  end do
+  print *, "Option Value at S=100 ≈", V(nS/4)
+end program
+</pre>
+</p>
+
+<p>
+<strong>5.2 Monte Carlo Simulation</strong><br>
+We exploit risk-neutral valuation:<br>
+\[
+C(S_0,0) = e^{-rT} \, \mathbb{E}^{\mathbb{Q}}\left[ \max(S_T - K,0)\right]
+\]<br>
+The stock dynamics under risk-neutral measure follow:<br>
+\[
+dS_t = r S_t \, dt + \sigma S_t \, dW_t
+\]<br>
+with solution:<br>
+\[
+S_T = S_0 \exp\left(\left(r-\frac{\sigma^2}{2}\right)T + \sigma W_T\right)
+\]<br>
+
+<pre>
+program mc_option
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+  integer :: i, N=100000
+  real(dp) :: S0=100.0_dp, K=100.0_dp, r=0.05_dp, sigma=0.2_dp, T=1.0_dp
+  real(dp) :: payoff, sumPayoff, S, gauss
+  call random_seed()
+  sumPayoff=0.0_dp
+  do i=1,N
+     call random_number(gauss)
+     gauss = sqrt(-2.0_dp*log(gauss))*cos(2.0_dp*3.14159_dp*gauss)
+     S = S0*exp((r-0.5_dp*sigma**2)*T + sigma*sqrt(T)*gauss)
+     payoff = max(S-K,0.0_dp)
+     sumPayoff = sumPayoff + payoff
+  end do
+  print *, "MC Option Price ≈", exp(-r*T)*sumPayoff/N
+end program
+</pre>
+</p>
+
+<p>
+<strong>5.3 Binomial & Trinomial Trees</strong><br>
+The binomial model assumes discrete up/down moves:<br>
+\[
+u = e^{\sigma \sqrt{\Delta t}}, \quad d = e^{-\sigma \sqrt{\Delta t}}, \quad p = \frac{e^{r \Delta t} - d}{u-d}
+\]<br>
+Option value is backward evaluated:<br>
+\[
+V_i^j = e^{-r \Delta t} \left( p V_{i+1}^{j+1} + (1-p)V_i^{j+1}\right)
+\]<br>
+
+<pre>
+program binomial_option
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+  integer :: N=1000, i, j
+  real(dp) :: S0=100.0_dp, K=100.0_dp, r=0.05_dp, sigma=0.2_dp, T=1.0_dp
+  real(dp) :: dt, u, d, p
+  real(dp), allocatable :: V(:)
+
+  dt = T/N
+  u = exp(sigma*sqrt(dt))
+  d = 1.0_dp/u
+  p = (exp(r*dt)-d)/(u-d)
+  allocate(V(0:N))
+  do i=0,N
+     V(i) = max(S0*u**i*d**(N-i)-K,0.0_dp)
+  end do
+
+  do j=N-1,0,-1
+     do i=0,j
+        V(i) = exp(-r*dt)*(p*V(i+1)+(1-p)*V(i))
+     end do
+  end do
+  print *, "Binomial Price ≈", V(0)
+end program
+</pre>
+</p>
+
+
+
+<p>
+<strong>6. Implementing Black–Scholes in Fortran90</strong><br><br>
+
+In this chapter, we move from theory into practice by implementing the Black–Scholes formula directly in Fortran90. We start with closed-form European option pricing, extend to <em>Greeks computation</em>, and finish with <em>numerical validation</em> by comparing analytic results against Monte Carlo simulations. This is the bridge between financial mathematics and computational finance in Fortran.
+</p>
+
+<p>
+<strong>6.1 European Call and Put</strong><br><br>
+The Black–Scholes pricing formulas are:<br>
+\[
+C(S,t) = S\Phi(d_1) - K e^{-r\tau}\Phi(d_2), \quad
+P(S,t) = K e^{-r\tau}\Phi(-d_2) - S\Phi(-d_1),
+\]
+where
+\[
+d_1 = \frac{\ln(S/K) + (r + \tfrac{1}{2}\sigma^2)\tau}{\sigma\sqrt{\tau}}, \quad
+d_2 = d_1 - \sigma \sqrt{\tau}.
+\]
+Here, \(C\) is the call price, \(P\) the put price, and \(\Phi(x)\) is the standard normal CDF:
+\[
+\Phi(x) = \frac{1}{2}\left(1 + \operatorname{erf}\left(\frac{x}{\sqrt{2}}\right)\right).
+\]
+</p>
+
+<p>
+<pre>
+module bs_pricing
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+contains
+  pure function Phi(x) result(cdf)
+    real(dp), intent(in) :: x
+    real(dp) :: cdf
+    cdf = 0.5_dp * (1.0_dp + erf(x / sqrt(2.0_dp)))
+  end function Phi
+
+  pure subroutine bs_call_put(S,K,r,sigma,tau,call,put)
+    real(dp), intent(in) :: S,K,r,sigma,tau
+    real(dp), intent(out) :: call,put
+    real(dp) :: d1,d2,disc
+    disc = exp(-r*tau)
+    d1 = (log(S/K) + (r+0.5_dp*sigma**2)*tau) / (sigma*sqrt(tau))
+    d2 = d1 - sigma*sqrt(tau)
+    call = S*Phi(d1) - K*disc*Phi(d2)
+    put  = K*disc*Phi(-d2) - S*Phi(-d1)
+  end subroutine bs_call_put
+end module bs_pricing
+</pre>
+</p>
+
+<p>
+<strong>6.2 Greeks Computation</strong><br><br>
+The Greeks measure option sensitivity:<br>
+\[
+\Delta = \Phi(d_1), \quad
+\Gamma = \frac{\varphi(d_1)}{S\sigma\sqrt{\tau}}, \quad
+\text{Vega} = S \varphi(d_1)\sqrt{\tau},
+\]
+\[
+\Theta = -\frac{S\sigma \varphi(d_1)}{2\sqrt{\tau}} - rKe^{-r\tau}\Phi(d_2), \quad
+\rho = K\tau e^{-r\tau}\Phi(d_2),
+\]
+with \(\varphi(x) = \frac{1}{\sqrt{2\pi}} e^{-x^2/2}\).
+</p>
+
+<p>
+<pre>
+module bs_greeks
+  use bs_pricing, only: Phi
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+contains
+  pure function phi_pdf(x) result(pdf)
+    real(dp), intent(in) :: x
+    real(dp) :: pdf
+    pdf = exp(-0.5_dp*x*x) / sqrt(2.0_dp*acos(-1.0_dp))
+  end function phi_pdf
+
+  pure subroutine greeks(S,K,r,sigma,tau,delta,gamma,vega,theta,rho)
+    real(dp), intent(in) :: S,K,r,sigma,tau
+    real(dp), intent(out) :: delta,gamma,vega,theta,rho
+    real(dp) :: d1,d2,pdf
+    d1 = (log(S/K)+(r+0.5_dp*sigma**2)*tau)/(sigma*sqrt(tau))
+    d2 = d1 - sigma*sqrt(tau)
+    pdf = phi_pdf(d1)
+    delta = Phi(d1)
+    gamma = pdf / (S*sigma*sqrt(tau))
+    vega  = S*pdf*sqrt(tau)
+    theta = -(S*pdf*sigma)/(2*sqrt(tau)) - r*K*exp(-r*tau)*Phi(d2)
+    rho   = K*tau*exp(-r*tau)*Phi(d2)
+  end subroutine greeks
+end module bs_greeks
+</pre>
+</p>
+
+<p>
+<strong>6.3 Numerical Validation</strong><br><br>
+To confirm our analytic implementation, we compare it against Monte Carlo simulation. The Monte Carlo estimator is:<br>
+\[
+C \approx e^{-rT} \frac{1}{N} \sum_{i=1}^N \max(S_0 e^{(r-\tfrac{1}{2}\sigma^2)T + \sigma \sqrt{T} Z_i} - K, 0),
+\]
+where \(Z_i \sim N(0,1)\).<br><br>
+</p>
+
+<p>
+<pre>
+program bs_validate
+  use bs_pricing, only: bs_call_put
+  implicit none
+  integer, parameter :: dp = selected_real_kind(15)
+  real(dp) :: S0,K,r,sigma,T,callA,putA,callMC
+  real(dp) :: U1,U2,Z,ST,sumPayoff,drift,vol
+  integer :: i,N
+
+  S0=100.0_dp; K=100.0_dp; r=0.05_dp; sigma=0.2_dp; T=1.0_dp
+  call bs_call_put(S0,K,r,sigma,T,callA,putA)
+  print *,"Analytic Call=",callA," Put=",putA
+
+  drift = (r-0.5_dp*sigma**2)*T
+  vol   = sigma*sqrt(T)
+  N=100000; sumPayoff=0.0_dp
+  call random_seed()
+  do i=1,N
+     call random_number(U1); call random_number(U2)
+     Z = sqrt(-2.0_dp*log(U1))*cos(2.0_dp*acos(-1.0_dp)*U2)
+     ST = S0*exp(drift+vol*Z)
+     sumPayoff = sumPayoff + max(ST-K,0.0_dp)
+  end do
+  callMC = exp(-r*T)*sumPayoff/N
+  print *,"Monte Carlo Call≈",callMC
+end program bs_validate
+</pre>
+</p>
+<p>
+<strong>7. Advanced Option Products</strong><br><br>
+
+While European options can be priced analytically, more complex instruments require specialized methods. 
+</p>
+
+<p>
+<strong>7.1 American Options</strong><br>
+American options allow early exercise. The pricing PDE becomes a free-boundary problem:<br>
+\[
+\max \left\{ \frac{\partial V}{\partial t} + \tfrac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} + r S \frac{\partial V}{\partial S} - rV, \; K - S \right\} = 0.
+\]<br>
+Finite difference methods with iterative algorithms (e.g. projected SOR) are used for numerical solutions.
+</p>
+
+<pre>
+subroutine american_put_fd(N,M,Smax,K,r,sigma,T,price)
+  implicit none
+  integer, intent(in) :: N,M
+  real(8), intent(in) :: Smax,K,r,sigma,T
+  real(8), intent(out) :: price
+  real(8) :: dt,dS,grid(N+1,M+1)
+  integer :: i,j
+
+  dt = T/M; dS = Smax/N
+  do i=0,N
+    grid(i,M) = max(K - i*dS, 0.0d0)
+  end do
+
+  do j=M-1,0,-1
+    do i=1,N-1
+      grid(i,j) = max(K - i*dS, grid(i,j+1))
+    end do
+  end do
+
+  price = grid(N/2,0)
+end subroutine american_put_fd
+</pre>
+
+<p>
+<strong>7.2 Barrier and Asian Options</strong><br>
+Barrier option payoff depends on whether the underlying crosses a preset barrier \(B\). Example: down-and-out call:<br>
+\[
+\text{Payoff} = \mathbf{1}_{\{\min S_t > B\}} \max(S_T - K, 0).
+\]<br>
+Asian options depend on the average price:<br>
+\[
+\text{Payoff} = \max\!\left(\frac{1}{T}\int_0^T S_t \, dt - K, \, 0\right).
+\]
+</p>
+
+<p>
+<strong>7.3 Exotic Derivatives</strong><br>
+Lookback options:  
+\[
+\text{Payoff} = S_T - \min_{0 \leq t \leq T} S_t.
+\]<br>
+Other types include basket, quanto, and cliquet options, which often require Monte Carlo pricing.
+</p>
+
+<p>
+<strong>8. Risk Management and Hedging</strong><br><br>
+Risk management involves neutralizing exposures through delta, gamma, and vega hedges.
+</p>
+
+<p>
+<strong>8.1 Delta and Gamma Hedging</strong><br>
+Delta hedge condition:<br>
+\[
+\Delta_p = \sum_i w_i \Delta_i = 0.
+\]<br>
+Gamma hedge adds:<br>
+\[
+\Gamma_p = \sum_i w_i \Gamma_i = 0.
+\]
+</p>
+
+<pre>
+subroutine hedge_portfolio(deltas,weights,n,new_weights)
+  implicit none
+  integer, intent(in) :: n
+  real(8), intent(in) :: deltas(n),weights(n)
+  real(8), intent(out) :: new_weights(n)
+  real(8) :: total_delta
+  integer :: i
+
+  total_delta = sum(deltas*weights)
+  do i=1,n
+    new_weights(i) = weights(i) - total_delta/n
+  end do
+end subroutine hedge_portfolio
+</pre>
+
+<p>
+<strong>8.2 Portfolio Risk in Fortran90</strong><br>
+Portfolio variance:<br>
+\[
+\sigma_p^2 = w^\top \Sigma w,
+\]
+where \(\Sigma\) is covariance matrix of asset returns.
+</p>
+
+<p>
+<strong>8.3 Real-World Applications</strong><br>
+Hedging portfolios in banks, insurance companies, and funds; maintaining capital adequacy; and stress-testing scenarios.
+</p>
+
+<p>
+<strong>9. Case Studies</strong><br><br>
+</p>
+
+<p>
+<strong>9.1 Black Monday 1987 Simulation</strong><br>
+Crash modeled via jump-diffusion:<br>
+\[
+dS_t = \mu S_t dt + \sigma S_t dW_t + J_t S_t,
+\]
+where \(J_t\) introduces sudden jumps, modeled as a Poisson process.
+</p>
+
+<p>
+<strong>9.2 Hedging a Portfolio with Options</strong><br>
+Example: dynamically rebalancing to maintain delta-neutral portfolio using simulated stock paths.
+</p>
+
+<p>
+<strong>9.3 Fortran90 Code Optimization</strong><br>
+- Use allocatable arrays  
+- Avoid nested loops with `do concurrent`  
+- Compiler flags like `-O3` improve performance  
+</p>
+
+<p>
+<strong>10. Appendices</strong><br><br>
+</p>
+
+<p>
+<strong>10.1 Fortran90 Quick Reference</strong><br>
+- `real(dp)` for precision  
+- `allocatable` arrays  
+- `modules` for structured code  
+</p>
+
+<p>
+<strong>10.2 Mathematical Formulas</strong><br>
+- Black–Scholes PDE  
+- Ito’s Lemma  
+- Greeks definitions  
+- Monte Carlo expectation formulas  
+</p>
+
+<p>
+<strong>10.3 Additional Resources</strong><br>
+- Wilmott: *Derivatives*  
+- Glasserman: *Monte Carlo Methods*  
+- Hull: *Options, Futures, and Other Derivatives*  
+</p>
+
+<p>
+<strong>Glossary of Financial Terms</strong><br><br>
+</p>
+
+<p>
+<strong>American Option</strong><br>
+An option that can be exercised at any time before or at expiry, unlike a European option which can only be exercised at maturity.
+</p>
+
+<p>
+<strong>Arbitrage</strong><br>
+A trading strategy that exploits price differences across markets or instruments to earn risk-free profit.
+</p>
+
+<p>
+<strong>Asian Option</strong><br>
+An option whose payoff depends on the average price of the underlying asset over a specific time period, rather than the final price at maturity.
+</p>
+
+<p>
+<strong>Barrier Option</strong><br>
+A path-dependent option that activates (knock-in) or expires worthless (knock-out) if the underlying asset crosses a certain barrier level.
+</p>
+
+<p>
+<strong>Binomial Tree</strong><br>
+A discrete-time model for option pricing where the asset price can move up or down at each time step, leading to a recombining lattice of possible prices.
+</p>
+
+<p>
+<strong>Black–Scholes Equation</strong><br>
+A partial differential equation that describes the price dynamics of European-style options, derived under risk-neutral assumptions.
+</p>
+
+<p>
+<strong>Brownian Motion</strong><br>
+A continuous-time stochastic process used to model random asset price movements, characterized by independent and normally distributed increments.
+</p>
+
+<p>
+<strong>Call Option</strong><br>
+A financial contract giving the holder the right, but not the obligation, to buy the underlying asset at a fixed strike price before or at expiry.
+</p>
+
+<p>
+<strong>Delta</strong><br>
+A Greek that measures the sensitivity of an option’s price to small changes in the underlying asset price.
+</p>
+
+<p>
+<strong>European Option</strong><br>
+An option that can only be exercised at its maturity date.
+</p>
+
+<p>
+<strong>Exotic Option</strong><br>
+A non-standard option with complex features, such as path-dependence (e.g., Asian, Lookback, or Barrier options).
+</p>
+
+<p>
+<strong>Gamma</strong><br>
+A Greek measuring the rate of change of Delta with respect to the underlying asset price. It represents convexity in the option’s value profile.
+</p>
+
+<p>
+<strong>Greeks</strong><br>
+Sensitivities of an option’s value to different risk factors, including Delta, Gamma, Vega, Theta, and Rho.
+</p>
+
+<p>
+<strong>Hedging</strong><br>
+A risk management strategy involving financial instruments or derivatives to reduce or eliminate exposure to market fluctuations.
+</p>
+
+<p>
+<strong>Ito’s Lemma</strong><br>
+A key result in stochastic calculus used to determine the differential of a function of a stochastic process, fundamental to the derivation of the Black–Scholes PDE.
+</p>
+
+<p>
+<strong>Lattice Model</strong><br>
+A discrete-time framework (e.g., binomial or trinomial trees) for option pricing, useful for modeling American options and exotic derivatives.
+</p>
+
+<p>
+<strong>Lookback Option</strong><br>
+An exotic option whose payoff depends on the minimum or maximum price of the underlying during the life of the option.
+</p>
+
+<p>
+<strong>Monte Carlo Simulation</strong><br>
+A numerical method for option pricing that involves simulating thousands of possible price paths for the underlying asset and averaging discounted payoffs.
+</p>
+
+<p>
+<strong>Option</strong><br>
+A derivative contract that gives the holder the right, but not the obligation, to buy (call) or sell (put) an asset at a specified strike price by a certain date.
+</p>
+
+<p>
+<strong>Put Option</strong><br>
+A financial contract giving the holder the right, but not the obligation, to sell the underlying asset at a fixed strike price before or at expiry.
+</p>
+
+<p>
+<strong>Risk-Neutral Measure</strong><br>
+A probability measure in which the discounted asset prices become martingales. Under this measure, expected returns equal the risk-free rate.
+</p>
+
+<p>
+<strong>Stochastic Differential Equation (SDE)</strong><br>
+An equation describing the dynamics of a random variable influenced by both deterministic and stochastic components, e.g., the geometric Brownian motion model for asset prices.
+</p>
+
+<p>
+<strong>Theta</strong><br>
+A Greek measuring the sensitivity of an option’s price to the passage of time (time decay).
+</p>
+
+<p>
+<strong>Trinomial Tree</strong><br>
+A lattice model where the underlying asset price can move up, down, or remain the same at each step. Offers better numerical stability than the binomial model.
+</p>
+
+<p>
+<strong>Vega</strong><br>
+A Greek measuring the sensitivity of an option’s price to changes in volatility of the underlying asset.
+</p>
+
+<p>
+<strong>Volatility</strong><br>
+A statistical measure of the dispersion of asset returns, often modeled as the standard deviation of returns. In Black–Scholes, assumed constant.
+</p>
+
+<p>
+<strong>Volatility Smile</strong><br>
+An observed pattern in implied volatilities across strike prices, contradicting the constant volatility assumption of the Black–Scholes model.
+</p>
+
+</div>
+</body>
+
+</html>
